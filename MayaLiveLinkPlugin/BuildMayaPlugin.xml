@@ -1,0 +1,28 @@
+<?xml version='1.0' ?>
+<BuildGraph xmlns="http://www.epicgames.com/BuildGraph" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.epicgames.com/BuildGraph ../../../../Engine/Build/Graph/Schema.xsd" >
+  <Option Name="MayaVersion" Restrict="2016|2017|2018|2019|2020|2022|2023|2024|2025|2026" DefaultValue="2026" Description="Select the maya version"/>
+  
+  <Agent Name="MayaLiveLinkPlugin" Type="Win64">
+
+    <Property Name="LocalSourceDir" Value="$(RootDir)\Engine\Source\Programs\NotForLicensees\MayaLiveLinkPlugin"/>
+    <Property Name="LocalStagingDir" Value="$(LocalSourceDir)\Staging"/>
+    <Property Name="LocalBinaryDir" Value="$(RootDir)\Engine\Binaries\Win64\Maya"/>
+    <Property Name="LocalExtraDir" Value="$(RootDir)\Engine\Extras\NotForLicensees\MayaLiveLink"/>
+
+    <Node Name="Compile UnrealHeaderTool Win64">
+      <Compile Target="UnrealHeaderTool" Platform="Win64" Configuration="Development" Arguments="-precompile -nodebuginfo"/>
+    </Node>
+
+    <Node Name="Compile Maya $(MayaVersion) Win64" Requires="Compile UnrealHeaderTool Win64">
+        <Compile Target="MayaLiveLinkPlugin$(MayaVersion)" Platform="Win64" Configuration="Development" />
+      </Node>
+	
+    <Node Name="Stage Maya Plugin Module" Requires="Compile Maya $(MayaVersion) Win64;">
+      
+      <Copy From="$(LocalBinaryDir)\$(MayaVersion)\MayaLiveLinkPlugin$(MayaVersion).mll" To="$(LocalStagingDir)\MayaLiveLink\Binaries\$(MayaVersion)\MayaLiveLinkPlugin$(MayaVersion).mll" />
+      <Copy From="$(LocalSourceDir)\MayaLiveLinkUI.py" To="$(LocalStagingDir)\MayaLiveLink\Binaries\$(MayaVersion)\MayaLiveLinkUI.py" />
+      <Copy From="$(LocalSourceDir)\LiveLink.mod" To="$(LocalStagingDir)\MayaLiveLink\Binaries\$(MayaVersion)\LiveLink.mod" />
+
+    </Node>
+  </Agent>
+</BuildGraph>
